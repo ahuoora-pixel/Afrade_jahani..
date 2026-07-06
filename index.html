@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>چهره‌ها - بیوگرافی افراد مهم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; background-color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+        .page { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="pb-20 text-gray-800">
+
+    <nav class="glass fixed top-0 w-full z-50 px-4 py-3 shadow-sm flex justify-between items-center">
+        <h1 class="text-xl font-bold text-indigo-600">چهره‌ها</h1>
+        <div class="flex gap-4 text-sm font-medium">
+            <button onclick="nav('home')" class="nav-btn text-indigo-600" id="btn-home">خانه</button>
+            <button onclick="nav('about')" class="nav-btn text-gray-500" id="btn-about">درباره ما</button>
+            <button onclick="nav('admin')" class="nav-btn text-gray-500" id="btn-admin">مدیریت</button>
+        </div>
+    </nav>
+
+    <main class="pt-16 px-4">
+        
+        <section id="home" class="page active">
+            <div class="mt-8 mb-6 relative">
+                <input type="text" id="searchInput" oninput="filterPeople()" placeholder="جستجوی نام یا دسته بندی..." 
+                       class="w-full bg-white shadow-md rounded-2xl py-4 pr-12 pl-4 outline-none focus:ring-2 focus:ring-indigo-400 transition-all text-gray-700">
+                <svg class="w-6 h-6 text-gray-400 absolute right-4 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+
+            <div class="flex overflow-x-auto hide-scrollbar gap-2 mb-6 pb-2" id="homeCategories">
+                </div>
+
+            <div id="peopleList" class="grid grid-cols-1 gap-4 pb-4">
+                </div>
+        </section>
+
+        <section id="about" class="page">
+            <div class="bg-white rounded-2xl shadow-sm p-6 mt-6">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-500">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-center mb-6">درباره سایت</h2>
+                <div class="space-y-4 text-sm text-gray-600">
+                    <p><strong class="text-gray-800">نام مدیر:</strong> <span id="aboutAdminName"></span></p>
+                    <p><strong class="text-gray-800">توسعه دهنده:</strong> <span id="aboutDevName"></span></p>
+                    <div class="pt-4 border-t border-gray-100">
+                        <strong class="block text-gray-800 mb-2">توضیحات سایت:</strong>
+                        <p id="aboutDesc" class="leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="page">
+            <div class="mt-6 space-y-6">
+                
+                <div class="bg-white rounded-2xl shadow-sm p-5">
+                    <h3 class="font-bold text-lg border-b pb-2 mb-4">افزودن فرد جدید</h3>
+                    <div class="space-y-4 text-sm">
+                        <input type="text" id="addName" placeholder="نام و نام خانوادگی" class="w-full bg-gray-50 rounded-xl p-3 outline-none focus:ring-1 focus:ring-indigo-400">
+                        <select id="addCategory" class="w-full bg-gray-50 rounded-xl p-3 outline-none focus:ring-1 focus:ring-indigo-400"></select>
+                        <textarea id="addBio" placeholder="بیوگرافی مختصر..." rows="3" class="w-full bg-gray-50 rounded-xl p-3 outline-none focus:ring-1 focus:ring-indigo-400"></textarea>
+                        <div class="relative">
+                            <input type="file" id="addImage" accept="image/*" class="hidden" onchange="previewImage(event)">
+                            <label for="addImage" class="block w-full text-center bg-gray-100 text-gray-600 rounded-xl p-3 cursor-pointer border border-dashed border-gray-300">انتخاب تصویر (از گالری)</label>
+                        </div>
+                        <img id="imagePreview" class="hidden w-24 h-24 object-cover rounded-xl mx-auto shadow-sm" src="" alt="پیش نمایش">
+                        <button onclick="addPerson()" class="w-full bg-indigo-600 text-white font-medium rounded-xl p-3 active:scale-95 transition-transform">ثبت اطلاعات</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm p-5">
+                    <h3 class="font-bold text-lg border-b pb-2 mb-4">مدیریت دسته‌بندی‌ها</h3>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="newCategory" placeholder="نام دسته جدید" class="flex-1 bg-gray-50 rounded-xl p-3 text-sm outline-none focus:ring-1 focus:ring-indigo-400">
+                        <button onclick="addCategory()" class="bg-green-500 text-white px-4 rounded-xl text-sm font-medium">افزودن</button>
+                    </div>
+                    <ul id="adminCategoriesList" class="space-y-2 text-sm"></ul>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm p-5">
+                    <h3 class="font-bold text-lg border-b pb-2 mb-4">ویرایش درباره ما</h3>
+                    <div class="space-y-4 text-sm">
+                        <input type="text" id="editAdminName" placeholder="نام مدیر" class="w-full bg-gray-50 rounded-xl p-3 outline-none">
+                        <input type="text" id="editDevName" placeholder="نام توسعه دهنده" class="w-full bg-gray-50 rounded-xl p-3 outline-none">
+                        <textarea id="editAboutDesc" placeholder="متن درباره سایت..." rows="4" class="w-full bg-gray-50 rounded-xl p-3 outline-none"></textarea>
+                        <button onclick="saveAbout()" class="w-full bg-indigo-600 text-white font-medium rounded-xl p-3 active:scale-95 transition-transform">ذخیره تغییرات</button>
+                    </div>
+                </div>
+
+                <div class="text-center pt-4">
+                    <button onclick="clearAllData()" class="text-red-400 text-xs font-medium bg-red-50 py-2 px-4 rounded-lg">حذف کل اطلاعات سایت (ریست)</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- State Management ---
+        const defaultCategories = ["دین و روحانیت", "اقتصاد و تجارت", "سینما و تئاتر", "علم و فناوری", "شعر و ادبیات"];
+        const defaultAbout = { admin: "مدیر سایت", dev: "توسعه دهنده ناشناس", desc: "این یک سایت بیوگرافی مدرن برای معرفی چهره‌های برجسته در زمینه‌های مختلف است." };
+        
+        let categories = JSON.parse(localStorage.getItem('cats')) || defaultCategories;
+        let people = JSON.parse(localStorage.getItem('people')) || [];
+        let aboutInfo = JSON.parse(localStorage.getItem('about')) || defaultAbout;
+        let currentImageBase64 = "";
+        let activeFilter = "all";
+
+        // --- Navigation ---
+        function nav(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-indigo-600');
+                b.classList.add('text-gray-500');
+            });
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('btn-' + pageId).classList.add('text-indigo-600');
+            document.getElementById('btn-' + pageId).classList.remove('text-gray-500');
+            window.scrollTo(0,0);
+        }
+
+        // --- Core Functions ---
+        function init() {
+            renderCategories();
+            renderPeople();
+            loadAbout();
+        }
+
+        function saveData() {
+            localStorage.setItem('cats', JSON.stringify(categories));
+            localStorage.setItem('people', JSON.stringify(people));
+            localStorage.setItem('about', JSON.stringify(aboutInfo));
+        }
+
+        // --- Rendering ---
+        function renderCategories() {
+            // Admin select
+            const select = document.getElementById('addCategory');
+            select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            
+            // Admin list
+            const adminList = document.getElementById('adminCategoriesList');
+            adminList.innerHTML = categories.map((c, i) => `
+                <li class="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+                    <span>${c}</span>
+                    <button onclick="removeCategory(${i})" class="text-red-500 bg-red-100 w-8 h-8 rounded-full flex items-center justify-center font-bold">×</button>
+                </li>
+            `).join('');
+
+            // Home filters
+            const homeCats = document.getElementById('homeCategories');
+            let filterHtml = `<button onclick="setFilter('all')" class="${activeFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600'} whitespace-nowrap px-5 py-2 rounded-full text-sm font-medium shadow-sm transition-colors">همه</button>`;
+            filterHtml += categories.map(c => `
+                <button onclick="setFilter('${c}')" class="${activeFilter === c ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600'} whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium shadow-sm transition-colors">${c}</button>
+            `).join('');
+            homeCats.innerHTML = filterHtml;
+        }
+
+        function setFilter(cat) {
+            activeFilter = cat;
+            renderCategories(); // update active button styles
+            filterPeople();
+        }
+
+        function renderPeople(list = people) {
+            const container = document.getElementById('peopleList');
+            if(list.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-400 py-10 text-sm">هیچ شخصی یافت نشد.</div>`;
+                return;
+            }
+            
+            container.innerHTML = list.slice().reverse().map(p => `
+                <div class="bg-white rounded-2xl p-4 shadow-sm flex gap-4 items-center">
+                    <img src="${p.img || 'https://via.placeholder.com/100?text=No+Img'}" class="w-20 h-20 rounded-2xl object-cover shadow-sm bg-gray-100 flex-shrink-0">
+                    <div class="flex-1 overflow-hidden">
+                        <div class="text-xs text-indigo-500 font-bold mb-1">${p.cat}</div>
+                        <h3 class="font-bold text-gray-800 text-lg mb-1 truncate">${p.name}</h3>
+                        <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">${p.bio}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadAbout() {
+            document.getElementById('aboutAdminName').innerText = aboutInfo.admin;
+            document.getElementById('aboutDevName').innerText = aboutInfo.dev;
+            document.getElementById('aboutDesc').innerText = aboutInfo.desc;
+
+            document.getElementById('editAdminName').value = aboutInfo.admin;
+            document.getElementById('editDevName').value = aboutInfo.dev;
+            document.getElementById('editAboutDesc').value = aboutInfo.desc;
+        }
+
+        // --- Actions ---
+        function filterPeople() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            let filtered = people;
+            
+            if (activeFilter !== 'all') {
+                filtered = filtered.filter(p => p.cat === activeFilter);
+            }
+            
+            if (query) {
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    p.cat.toLowerCase().includes(query) || 
+                    p.bio.toLowerCase().includes(query)
+                );
+            }
+            renderPeople(filtered);
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImageBase64 = e.target.result;
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = currentImageBase64;
+                    preview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addPerson() {
+            const name = document.getElementById('addName').value.trim();
+            const cat = document.getElementById('addCategory').value;
+            const bio = document.getElementById('addBio').value.trim();
+
+            if(!name || !bio) return alert("لطفا نام و بیوگرافی را وارد کنید.");
+
+            people.push({ id: Date.now(), name, cat, bio, img: currentImageBase64 });
+            saveData();
+            
+            // Clear inputs
+            document.getElementById('addName').value = '';
+            document.getElementById('addBio').value = '';
+            document.getElementById('addImage').value = '';
+            document.getElementById('imagePreview').classList.add('hidden');
+            currentImageBase64 = '';
+            
+            renderPeople();
+            alert("فرد جدید با موفقیت اضافه شد!");
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategory');
+            const val = input.value.trim();
+            if(val && !categories.includes(val)) {
+                categories.push(val);
+                saveData();
+                renderCategories();
+                input.value = '';
+            }
+        }
+
+        function removeCategory(index) {
+            if(confirm('آیا از حذف این دسته بندی مطمئن هستید؟')) {
+                categories.splice(index, 1);
+                saveData();
+                renderCategories();
+                // Reset filter if active category was removed
+                if(!categories.includes(activeFilter)) setFilter('all');
+            }
+        }
+
+        function saveAbout() {
+            aboutInfo.admin = document.getElementById('editAdminName').value.trim();
+            aboutInfo.dev = document.getElementById('editDevName').value.trim();
+            aboutInfo.desc = document.getElementById('editAboutDesc').value.trim();
+            saveData();
+            loadAbout();
+            alert("اطلاعات درباره ما بروزرسانی شد.");
+        }
+
+        function clearAllData() {
+            if(confirm("هشدار: تمام اطلاعات افراد، دسته بندی ها و تنظیمات پاک خواهد شد. آیا مطمئن هستید؟")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Run
+        init();
+    </script>
+</body>
+</html>
